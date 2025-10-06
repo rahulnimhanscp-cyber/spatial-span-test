@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spatial Span Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 90%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .instruction {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .grid {
+            position: relative;
+            width: 500px;
+            height: 400px;
+            margin: 30px auto;
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .box {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: #e0e0e0;
+            border: 3px solid #999;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .box:hover {
+            transform: scale(1.05);
+            border-color: #667eea;
+        }
+
+        .box.active {
+            background: #ffd700;
+            border-color: #ffb700;
+            transform: scale(1.1);
+        }
+
+        .box.clicked {
+            background: #4CAF50;
+            border-color: #45a049;
+        }
+
+        .box.wrong {
+            background: #f44336;
+            border-color: #da190b;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-size: 1.1em;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: #f0f4ff;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .message {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .mode-selector {
+            margin: 20px 0;
+        }
+
+        .mode-button {
+            background: #764ba2;
+            margin: 5px;
+        }
+
+        .mode-button:hover {
+            background: #6a3f91;
+        }
+
+        .practice-label {
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .results-container {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .trial-result {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .trial-result.correct {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .trial-result.incorrect {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .download-button {
+            background: #28a745;
+        }
+
+        .download-button:hover {
+            background: #218838;
+        }
+
+        .data-summary {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .participant-input {
+            margin: 20px 0;
+        }
+
+        .participant-input input {
+            padding: 12px 20px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 400px;
+            margin-top: 10px;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="welcome-screen">
+            <h1>SPATIAL SPAN TASK</h1>
+            <p class="subtitle">Test Your Working Memory</p>
+            
+            <div class="participant-input">
+                <label for="participantId"><strong>Enter Your Name or ID (Optional):</strong></label>
+                <input type="text" id="participantId" placeholder="e.g., John Doe or Participant 001" />
+            </div>
+
+            <div class="instruction">
+                <p><strong>Choose a mode to begin:</strong></p>
+                <p>Forward: Repeat the sequence in the same order</p>
+                <p>Backward: Repeat the sequence in reverse order</p>
+            </div>
+            <div class="mode-selector">
+                <button class="mode-button" onclick="startGame('forward')">FORWARD MODE</button>
+                <button class="mode-button" onclick="startGame('backward')">BACKWARD MODE</button>
+            </div>
+        </div>
+
+        <div id="game-screen" class="hidden">
+            <h1 id="mode-title">FORWARD SPATIAL SPAN</h1>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Trial</div>
+                    <div class="stat-value" id="trial-number">1</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Sequence Length</div>
+                    <div class="stat-value" id="sequence-length">2</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Correct</div>
+                    <div class="stat-value" id="correct-count">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Incorrect</div>
+                    <div class="stat-value" id="incorrect-count">0</div>
+                </div>
+            </div>
+
+            <div id="practice-indicator" class="practice-label hidden">PRACTICE ROUND</div>
+
+            <div id="instruction-text" class="instruction">
+                Watch the sequence carefully!
+            </div>
+
+            <div class="grid" id="grid"></div>
+
+            <div id="message" class="message hidden"></div>
+
+            <div id="button-container">
+                <button id="start-button" onclick="showSequence()">Start Sequence</button>
+                <button id="next-button" class="hidden" onclick="nextTrial()">Next Trial</button>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden">
+            <h1>TEST COMPLETE</h1>
+            <div class="data-summary">
+                <h3>Final Results</h3>
+                <p><strong>Participant:</strong> <span id="final-participant"></span></p>
+                <p><strong>Mode:</strong> <span id="final-mode"></span></p>
+                <p><strong>Correct Responses:</strong> <span id="final-correct"></span> / 16</p>
+                <p><strong>Incorrect Responses:</strong> <span id="final-incorrect"></span> / 16</p>
+                <p><strong>Accuracy:</strong> <span id="final-accuracy"></span>%</p>
+            </div>
+
+            <div id="upload-status" class="hidden"></div>
+            <div id="loading" class="hidden">
+                <div class="loading-spinner"></div>
+                <p>Sending your results...</p>
+            </div>
+
+            <h3 style="margin: 20px 0;">Trial-by-Trial Results</h3>
+            <div id="results-list" class="results-container"></div>
+
+            <button class="download-button" onclick="downloadResults()">Download Results (TXT)</button>
+            <button onclick="location.reload()">Start New Test</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // ⚠️ STEP 6: UPDATE THIS LINE WITH YOUR GOOGLE APPS SCRIPT URL
+        // ============================================================
+        // After deploying your Google Apps Script as a web app,
+        // replace 'YOUR_GOOGLE_SCRIPT_URL_HERE' with your actual URL
+        // Example: 'https://script.google.com/macros/s/AKfycbz.../exec'
+        
+        const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbwxAscWGSA8pMrW8mJ5DvLVeZDSNf6joDbJKMCg2JC6rMTbau4OKU9yIYdRISIqhId6wA/exec';
+        
+        // ============================================================
+
+        let gameState = {
+            participantId: '',
+            mode: 'forward',
+            trial: 0,
+            isPractice: true,
+            sequence: [],
+            userSequence: [],
+            correctCount: 0,
+            incorrectCount: 0,
+            sequenceLength: 2,
+            maxTrials: 16,
+            isShowingSequence: false,
+            isUserTurn: false,
+            trialData: []
+        };
+
+        // Box positions based on PDF layout (asymmetric spatial arrangement)
+        const boxPositions = [
+            { left: '50px', top: '40px' },
+            { left: '200px', top: '20px' },
+            { left: '350px', top: '50px' },
+            { left: '80px', top: '150px' },
+            { left: '210px', top: '140px' },
+            { left: '320px', top: '160px' },
+            { left: '40px', top: '260px' },
+            { left: '180px', top: '270px' },
+            { left: '360px', top: '250px' }
+        ];
+
+        function startGame(mode) {
+            gameState.participantId = document.getElementById('participantId').value.trim() || 'Anonymous';
+            gameState.mode = mode;
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('mode-title').textContent = 
+                mode === 'forward' ? 'FORWARD SPATIAL SPAN' : 'BACKWARD SPATIAL SPAN';
+            
+            createGrid();
+            updateStats();
+        }
+
+        function createGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const box = document.createElement('div');
+                box.className = 'box';
+                box.dataset.index = i;
+                box.style.left = boxPositions[i].left;
+                box.style.top = boxPositions[i].top;
+                box.addEventListener('click', () => handleBoxClick(i));
+                grid.appendChild(box);
+            }
+        }
+
+        function generateSequence() {
+            const sequence = [];
+            const available = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+            
+            for (let i = 0; i < gameState.sequenceLength; i++) {
+                const randomIndex = Math.floor(Math.random() * available.length);
+                sequence.push(available[randomIndex]);
+                available.splice(randomIndex, 1);
+            }
+            
+            return sequence;
+        }
+
+        async function showSequence() {
+            gameState.isShowingSequence = true;
+            gameState.sequence = generateSequence();
+            gameState.userSequence = [];
+            
+            document.getElementById('start-button').disabled = true;
+            document.getElementById('instruction-text').textContent = 'Watch carefully!';
+            
+            const boxes = document.querySelectorAll('.box');
+            boxes.forEach(box => {
+                box.classList.remove('clicked', 'wrong');
+                box.style.pointerEvents = 'none';
+            });
+
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            for (let i = 0; i < gameState.sequence.length; i++) {
+                const boxIndex = gameState.sequence[i];
+                const box = boxes[boxIndex];
+                
+                box.classList.add('active');
+                await new Promise(resolve => setTimeout(resolve, 600));
+                box.classList.remove('active');
+                await new Promise(resolve => setTimeout(resolve, 300));
+            }
+
+            gameState.isShowingSequence = false;
+            gameState.isUserTurn = true;
+            
+            const instruction = gameState.mode === 'forward' 
+                ? 'Now click the boxes in the SAME order!'
+                : 'Now click the boxes in REVERSE order!';
+            document.getElementById('instruction-text').textContent = instruction;
+            
+            boxes.forEach(box => box.style.pointerEvents = 'auto');
+        }
+
+        function handleBoxClick(index) {
+            if (!gameState.isUserTurn || gameState.isShowingSequence) return;
+
+            gameState.userSequence.push(index);
+            const box = document.querySelectorAll('.box')[index];
+            box.classList.add('clicked');
+
+            const expectedSequence = gameState.mode === 'forward' 
+                ? gameState.sequence 
+                : [...gameState.sequence].reverse();
+
+            const currentStep = gameState.userSequence.length - 1;
+            
+            if (gameState.userSequence[currentStep] !== expectedSequence[currentStep]) {
+                handleWrongAnswer(box);
+                return;
+            }
+
+            if (gameState.userSequence.length === gameState.sequence.length) {
+                handleCorrectAnswer();
+            }
+        }
+
+        function handleCorrectAnswer() {
+            gameState.isUserTurn = false;
+            
+            if (!gameState.isPractice) {
+                gameState.correctCount++;
+                recordTrialData(true);
+            }
+
+            const message = document.getElementById('message');
+            message.textContent = gameState.isPractice ? 'Great! You understood the task!' : 'Correct! Well done!';
+            message.className = 'message success';
+            message.classList.remove('hidden');
+
+            updateStats();
+            document.getElementById('start-button').classList.add('hidden');
+            document.getElementById('next-button').classList.remove('hidden');
+        }
+
+        function handleWrongAnswer(box) {
+            gameState.isUserTurn = false;
+            box.classList.remove('clicked');
+            box.classList.add('wrong');
+
+            if (!gameState.isPractice) {
+                gameState.incorrectCount++;
+                recordTrialData(false);
+            }
+
+            const message = document.getElementById('message');
+            message.textContent = gameState.isPractice ? 'Try to focus on the sequence. Let\'s try again!' : 'Incorrect sequence. Moving to next trial.';
+            message.className = 'message error';
+            message.classList.remove('hidden');
+
+            updateStats();
+            document.getElementById('start-button').classList.add('hidden');
+            document.getElementById('next-button').classList.remove('hidden');
+        }
+
+        function recordTrialData(isCorrect) {
+            const expectedSequence = gameState.mode === 'forward' 
+                ? gameState.sequence 
+                : [...gameState.sequence].reverse();
+
+            const trialRecord = {
+                trial: gameState.trial + 1,
+                mode: gameState.mode,
+                sequenceLength: gameState.sequenceLength,
+                presentedSequence: [...gameState.sequence],
+                expectedResponse: expectedSequence,
+                userResponse: [...gameState.userSequence],
+                result: isCorrect ? 'CORRECT' : 'INCORRECT',
+                timestamp: new Date().toISOString()
+            };
+
+            gameState.trialData.push(trialRecord);
+        }
+
+        function nextTrial() {
+            gameState.trial++;
+
+            if (gameState.isPractice && gameState.trial >= 2) {
+                gameState.isPractice = false;
+                gameState.trial = 0;
+                document.getElementById('practice-indicator').classList.add('hidden');
+            }
+
+            if (!gameState.isPractice && gameState.trial >= gameState.maxTrials) {
+                endGame();
+                return;
+            }
+
+            if (!gameState.isPractice) {
+                gameState.sequenceLength = Math.min(2 + Math.floor(gameState.trial / 2), 8);
+            }
+
+            document.getElementById('message').classList.add('hidden');
+            document.getElementById('next-button').classList.add('hidden');
+            document.getElementById('start-button').classList.remove('hidden');
+            document.getElementById('start-button').disabled = false;
+
+            const boxes = document.querySelectorAll('.box');
+            boxes.forEach(box => box.classList.remove('clicked', 'wrong', 'active'));
+
+            updateStats();
+        }
+
+        function updateStats() {
+            const displayTrial = gameState.isPractice ? 'Practice ' + (gameState.trial + 1) : gameState.trial + 1;
+            document.getElementById('trial-number').textContent = displayTrial;
+            document.getElementById('sequence-length').textContent = gameState.sequenceLength;
+            document.getElementById('correct-count').textContent = gameState.correctCount;
+            document.getElementById('incorrect-count').textContent = gameState.incorrectCount;
+            
+            if (gameState.isPractice) {
+                document.getElementById('practice-indicator').classList.remove('hidden');
+            }
+        }
+
+        async function endGame() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+
+            const accuracy = ((gameState.correctCount / gameState.maxTrials) * 100).toFixed(1);
+            
+            document.getElementById('final-participant').textContent = gameState.participantId;
+            document.getElementById('final-mode').textContent = gameState.mode.toUpperCase();
+            document.getElementById('final-correct').textContent = gameState.correctCount;
+            document.getElementById('final-incorrect').textContent = gameState.incorrectCount;
+            document.getElementById('final-accuracy').textContent = accuracy;
+
+            displayResults();
+            
+            // Automatically send data to backend
+            await sendDataToBackend();
+        }
+
+        function displayResults() {
+            const resultsList = document.getElementById('results-list');
+            resultsList.innerHTML = '';
+
+            gameState.trialData.forEach(trial => {
+                const div = document.createElement('div');
+                div.className = `trial-result ${trial.result.toLowerCase()}`;
+                div.innerHTML = `
+                    <strong>Trial ${trial.trial}</strong> | Length: ${trial.sequenceLength} | ${trial.result}<br>
+                    Presented: [${trial.presentedSequence.join(', ')}]<br>
+                    Expected: [${trial.expectedResponse.join(', ')}]<br>
+                    Response: [${trial.userResponse.join(', ')}]
+                `;
+                resultsList.appendChild(div);
+            });
+        }
+
+        async function sendDataToBackend() {
+            const statusDiv = document.getElementById('upload-status');
+            const loadingDiv = document.getElementById('loading');
+
+            // Check if backend URL is configured
+            if (BACKEND_URL === 'YOUR_GOOGLE_SCRIPT_URL_HERE') {
+                statusDiv.textContent = '⚠️ Backend not configured. Data saved locally only. Please update BACKEND_URL in the code.';
+                statusDiv.className = 'message info';
+                statusDiv.classList.remove('hidden');
+                return;
+            }
+
+            loadingDiv.classList.remove('hidden');
+
+            const accuracy = ((gameState.correctCount / gameState.maxTrials) * 100).toFixed(1);
+
+            const dataToSend = {
+                participantId: gameState.participantId,
+                mode: gameState.mode,
+                totalTrials: gameState.maxTrials,
+                correctCount: gameState.correctCount,
+                incorrectCount: gameState.incorrectCount,
+                accuracy: accuracy,
+                trialData: gameState.trialData,
+                completedAt: new Date().toISOString()
+            };
+
+            try {
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(dataToSend)
+                });
+
+                loadingDiv.classList.add('hidden');
+                statusDiv.textContent = '✅ Your results have been submitted successfully!';
+                statusDiv.className = 'message success';
+                statusDiv.classList.remove('hidden');
+
+            } catch (error) {
+                loadingDiv.classList.add('hidden');
+                statusDiv.textContent = '⚠️ Could not submit results online. You can download them manually below.';
+                statusDiv.className = 'message error';
+                statusDiv.classList.remove('hidden');
+                console.error('Error sending data:', error);
+            }
+        }
+
+        function downloadResults() {
+            let txtContent = '='.repeat(60) + '\n';
+            txtContent += 'SPATIAL SPAN TEST RESULTS\n';
+            txtContent += '='.repeat(60) + '\n\n';
+            txtContent += `Participant: ${gameState.participantId}\n`;
+            txtContent += `Test Mode: ${gameState.mode.toUpperCase()}\n`;
+            txtContent += `Date: ${new Date().toLocaleString()}\n`;
+            txtContent += `Total Trials: ${gameState.maxTrials}\n`;
+            txtContent += `Correct Responses: ${gameState.correctCount}\n`;
+            txtContent += `Incorrect Responses: ${gameState.incorrectCount}\n`;
+            txtContent += `Accuracy: ${((gameState.correctCount / gameState.maxTrials) * 100).toFixed(1)}%\n\n`;
+            txtContent += '='.repeat(60) + '\n';
+            txtContent += 'TRIAL-BY-TRIAL DATA\n';
+            txtContent += '='.repeat(60) + '\n\n';
+
+            gameState.trialData.forEach(trial => {
+                txtContent += `Trial: ${trial.trial}\n`;
+                txtContent += `Mode: ${trial.mode}\n`;
+                txtContent += `Sequence Length: ${trial.sequenceLength}\n`;
+                txtContent += `Presented Sequence: [${trial.presentedSequence.join(', ')}]\n`;
+                txtContent += `Expected Response: [${trial.expectedResponse.join(', ')}]\n`;
+                txtContent += `User Response: [${trial.userResponse.join(', ')}]\n`;
+                txtContent += `Result: ${trial.result}\n`;
+                txtContent += `Timestamp: ${trial.timestamp}\n`;
+                txtContent += '-'.repeat(60) + '\n\n';
+            });
+
+            const blob = new Blob([txtContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `spatial_span_${gameState.participantId}_${gameState.mode}_${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
